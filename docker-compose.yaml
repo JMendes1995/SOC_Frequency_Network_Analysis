@@ -1,0 +1,59 @@
+services:
+  attacker:
+    build: ./DoS
+    environment:
+      LOCAL_NODE: 10.10.1.2
+      UID: "m2"
+    networks:
+      vpcbr:
+        ipv4_address: 10.10.1.2
+    tty: true
+  zeek:
+    build: ./zeek     # Zeek shares victim’s network namespace
+    volumes:
+      - ./zeek_logs:/opt/zeek/logs
+    environment:
+      - ZEEK_IFACE=eth0
+    networks:
+      vpcbr:
+        ipv4_address: 10.10.1.4
+    tty: true
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.0
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.security.transport.ssl.enabled=false
+    ports:
+      - "9200:9200"
+    networks:
+      vpcbr:
+        ipv4_address: 10.10.1.5
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.12.0
+    ports:
+      - "5044:5044"
+    volumes:
+      - ./logstash/pipeline:/usr/share/logstash/pipeline
+    networks:
+      vpcbr:
+        ipv4_address: 10.10.1.6
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.12.0
+    environment:
+      - ELASTICSEARCH_HOSTS=http://10.10.1.5:9200
+      - XPACK_SECURITY_ENABLED=false
+    ports:
+      - "5601:5601"
+    networks:
+      vpcbr:
+        ipv4_address: 10.10.1.7
+networks:
+  vpcbr:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.0.0/16
+          gateway: 10.10.0.1

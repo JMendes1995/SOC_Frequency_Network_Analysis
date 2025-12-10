@@ -1,0 +1,8 @@
+filebeat.inputs:
+  - type: filestream
+    id: zeek-logs
+    paths:
+      - /usr/local/zeek/logs/current/*.log
+
+output.logstash:
+  hosts: ["logstash:5044"]

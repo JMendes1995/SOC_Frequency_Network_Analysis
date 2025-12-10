@@ -1,0 +1,21 @@
+
+
+# -----------------------------
+# Mark Docker network as local
+# -----------------------------
+redef Site::local_nets += {
+    10.10.0.0/16
+};
+
+# -----------------------------
+# Load Base Protocol Analyzers
+# -----------------------------
+@load base/protocols/http
+@load base/protocols/dns
+@load base/protocols/conn
+
+redef LogAscii::use_json = T;
+
+
+# Enable packet-layer events
+redef PacketFilter::default_capture_filter = "ip";
